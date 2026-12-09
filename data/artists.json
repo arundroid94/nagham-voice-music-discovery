@@ -1,0 +1,502 @@
+[
+  {
+    "id": "artist-1",
+    "name": "Amr Diab",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/ea268b8595f6.jpg",
+    "monthlyListeners": 120000
+  },
+  {
+    "id": "artist-2",
+    "name": "Fairuz",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/d80a200dbb8e.jpg",
+    "monthlyListeners": 173219
+  },
+  {
+    "id": "artist-3",
+    "name": "Nancy Ajram",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/a5bcf170fabc.jpg",
+    "monthlyListeners": 226438
+  },
+  {
+    "id": "artist-4",
+    "name": "Mohammed Abdu",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/c6fb6e478598.jpg",
+    "monthlyListeners": 279657
+  },
+  {
+    "id": "artist-5",
+    "name": "Elissa",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/f118385d4bfd.jpg",
+    "monthlyListeners": 332876
+  },
+  {
+    "id": "artist-6",
+    "name": "Kadim Al Sahir",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/43d81272c604.jpg",
+    "monthlyListeners": 386095
+  },
+  {
+    "id": "artist-7",
+    "name": "Abdul Majeed Abdullah",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/296dd9c52c62.jpg",
+    "monthlyListeners": 439314
+  },
+  {
+    "id": "artist-8",
+    "name": "Tamer Hosny",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/b7e5cb6b48e1.jpg",
+    "monthlyListeners": 492533
+  },
+  {
+    "id": "artist-9",
+    "name": "Sherine",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/128be86a1995.jpg",
+    "monthlyListeners": 545752
+  },
+  {
+    "id": "artist-10",
+    "name": "Wael Kfoury",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/22bc6f6ea012.jpg",
+    "monthlyListeners": 598971
+  },
+  {
+    "id": "artist-11",
+    "name": "Najwa Karam",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/f14d403a2f15.jpg",
+    "monthlyListeners": 652190
+  },
+  {
+    "id": "artist-12",
+    "name": "Rashed Al Majed",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/a5a88ca8ee4a.jpg",
+    "monthlyListeners": 705409
+  },
+  {
+    "id": "artist-13",
+    "name": "Hussain Al Jassmi",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/11887fd8d057.jpg",
+    "monthlyListeners": 758628
+  },
+  {
+    "id": "artist-14",
+    "name": "Assala Nasri",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/75e2605e490f.jpg",
+    "monthlyListeners": 811847
+  },
+  {
+    "id": "artist-15",
+    "name": "Angham",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/8784bccdd33c.jpg",
+    "monthlyListeners": 865066
+  },
+  {
+    "id": "artist-16",
+    "name": "Mohamed Hamaki",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/a21fa310870f.jpg",
+    "monthlyListeners": 918285
+  },
+  {
+    "id": "artist-17",
+    "name": "Saad Lamjarred",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/dba1326529e7.jpg",
+    "monthlyListeners": 971504
+  },
+  {
+    "id": "artist-18",
+    "name": "Balqees",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/4a0ea15aa682.jpg",
+    "monthlyListeners": 1024723
+  },
+  {
+    "id": "artist-19",
+    "name": "Ahlam",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/1784566a7f34.jpg",
+    "monthlyListeners": 1077942
+  },
+  {
+    "id": "artist-20",
+    "name": "Diana Haddad",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/3eb00db84296.jpg",
+    "monthlyListeners": 1131161
+  },
+  {
+    "id": "artist-21",
+    "name": "Cheb Khaled",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/305fc1e52099.jpg",
+    "monthlyListeners": 1184380
+  },
+  {
+    "id": "artist-22",
+    "name": "Marwan Khoury",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/434c4bd94819.jpg",
+    "monthlyListeners": 1237599
+  },
+  {
+    "id": "artist-23",
+    "name": "Carole Samaha",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/1a0e7a5bcb57.jpg",
+    "monthlyListeners": 1290818
+  },
+  {
+    "id": "artist-24",
+    "name": "Ragheb Alama",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/6c10dcf55d8c.jpg",
+    "monthlyListeners": 1344037
+  },
+  {
+    "id": "artist-25",
+    "name": "Majida El Roumi",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/fa7b7e529800.jpg",
+    "monthlyListeners": 1397256
+  },
+  {
+    "id": "artist-26",
+    "name": "Abdullah Al Rowaished",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/1b22f4e6f80d.jpg",
+    "monthlyListeners": 1450475
+  },
+  {
+    "id": "artist-27",
+    "name": "Mayada El Hennawy",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/7074aff727c9.jpg",
+    "monthlyListeners": 1503694
+  },
+  {
+    "id": "artist-28",
+    "name": "Latifa",
+    "language": "arabic",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/9cbefef03853.jpg",
+    "monthlyListeners": 1556913
+  },
+  {
+    "id": "artist-29",
+    "name": "Samira Said",
+    "language": "arabic",
+    "genres": [
+      "Khaleeji"
+    ],
+    "image": "/images/d0e34dae03ea.jpg",
+    "monthlyListeners": 1610132
+  },
+  {
+    "id": "artist-30",
+    "name": "Kazem Al Saher",
+    "language": "arabic",
+    "genres": [
+      "Tarab"
+    ],
+    "image": "/images/5e289460ac14.jpg",
+    "monthlyListeners": 1663351
+  },
+  {
+    "id": "artist-31",
+    "name": "Miles Davis",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/316aff08d215.jpg",
+    "monthlyListeners": 1716570
+  },
+  {
+    "id": "artist-32",
+    "name": "Ella Fitzgerald",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/587cbaeb4e07.jpg",
+    "monthlyListeners": 1769789
+  },
+  {
+    "id": "artist-33",
+    "name": "Louis Armstrong",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/f456d8d6ce3d.jpg",
+    "monthlyListeners": 1823008
+  },
+  {
+    "id": "artist-34",
+    "name": "Nina Simone",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/446c9400891b.jpg",
+    "monthlyListeners": 1876227
+  },
+  {
+    "id": "artist-35",
+    "name": "Stan Getz",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/07ed7b1ef602.jpg",
+    "monthlyListeners": 1929446
+  },
+  {
+    "id": "artist-36",
+    "name": "John Coltrane",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/b9cf1c4bafbe.jpg",
+    "monthlyListeners": 1982665
+  },
+  {
+    "id": "artist-37",
+    "name": "Billie Holiday",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/e501d38d9a64.jpg",
+    "monthlyListeners": 2035884
+  },
+  {
+    "id": "artist-38",
+    "name": "Diana Krall",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/4f85a87429aa.jpg",
+    "monthlyListeners": 2089103
+  },
+  {
+    "id": "artist-39",
+    "name": "Norah Jones",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/71fc6b7c67d8.jpg",
+    "monthlyListeners": 2142322
+  },
+  {
+    "id": "artist-40",
+    "name": "Frank Sinatra",
+    "language": "english",
+    "genres": [
+      "Jazz"
+    ],
+    "image": "/images/848e76b3eee4.jpg",
+    "monthlyListeners": 2195541
+  },
+  {
+    "id": "artist-41",
+    "name": "Lata Mangeshkar",
+    "language": "hindi",
+    "genres": [
+      "Bollywood"
+    ],
+    "image": "/images/7ef5c8b8e95b.jpg",
+    "monthlyListeners": 2248760
+  },
+  {
+    "id": "artist-42",
+    "name": "A.R. Rahman",
+    "language": "hindi",
+    "genres": [
+      "Bollywood"
+    ],
+    "image": "/images/7a8e84552be1.jpg",
+    "monthlyListeners": 2301979
+  },
+  {
+    "id": "artist-43",
+    "name": "Kishore Kumar",
+    "language": "hindi",
+    "genres": [
+      "Bollywood"
+    ],
+    "image": "/images/734b47b0bcd0.jpg",
+    "monthlyListeners": 2355198
+  },
+  {
+    "id": "artist-44",
+    "name": "Adele",
+    "language": "english",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/890236cfb8df.jpg",
+    "monthlyListeners": 2408417
+  },
+  {
+    "id": "artist-45",
+    "name": "Ed Sheeran",
+    "language": "english",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/4b05a0edddf3.jpg",
+    "monthlyListeners": 2461636
+  },
+  {
+    "id": "artist-46",
+    "name": "Coldplay",
+    "language": "english",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/f8925a5e9b15.jpg",
+    "monthlyListeners": 2514855
+  },
+  {
+    "id": "artist-47",
+    "name": "The Weeknd",
+    "language": "english",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/3d831db46e23.jpg",
+    "monthlyListeners": 2568074
+  },
+  {
+    "id": "artist-48",
+    "name": "Dua Lipa",
+    "language": "english",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/855e1d33d8a7.jpg",
+    "monthlyListeners": 2621293
+  },
+  {
+    "id": "artist-49",
+    "name": "Michael Bublé",
+    "language": "english",
+    "genres": [
+      "Pop"
+    ],
+    "image": "/images/7d12eecc1493.jpg",
+    "monthlyListeners": 2674512
+  },
+  {
+    "id": "artist-50",
+    "name": "Bob Marley",
+    "language": "english",
+    "genres": [
+      "Reggae"
+    ],
+    "image": "/images/0a8f4868b363.jpg",
+    "monthlyListeners": 2727731
+  }
+]

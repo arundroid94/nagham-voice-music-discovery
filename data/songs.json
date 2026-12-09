@@ -1,0 +1,47 @@
+[
+  {
+    "id": "song-1",
+    "title": "Leil w Ahlam",
+    "artist": "Demo Arabic",
+    "language": "arabic",
+    "duration": 212,
+    "file": "/audio/arabic-1.mp3",
+    "cover": "/images/68274af526ea.jpg"
+  },
+  {
+    "id": "song-2",
+    "title": "Sahra",
+    "artist": "Demo Arabic",
+    "language": "arabic",
+    "duration": 198,
+    "file": "/audio/arabic-2.mp3",
+    "cover": "/images/38b6ee1a3692.jpg"
+  },
+  {
+    "id": "song-3",
+    "title": "Midnight Drive",
+    "artist": "Demo English",
+    "language": "english",
+    "duration": 224,
+    "file": "/audio/english-1.mp3",
+    "cover": "/images/c6156a9e51b7.jpg"
+  },
+  {
+    "id": "song-4",
+    "title": "Golden Hour",
+    "artist": "Demo English",
+    "language": "english",
+    "duration": 236,
+    "file": "/audio/english-2.mp3",
+    "cover": "/images/3f7ba2f9c2e6.jpg"
+  },
+  {
+    "id": "song-5",
+    "title": "City Lights",
+    "artist": "Demo English",
+    "language": "english",
+    "duration": 205,
+    "file": "/audio/english-3.mp3",
+    "cover": "/images/f6f52e72978b.jpg"
+  }
+]

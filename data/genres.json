@@ -1,0 +1,77 @@
+[
+  {
+    "id": "genre-1",
+    "name": "Pop",
+    "image": "/images/6d268137d21e.jpg"
+  },
+  {
+    "id": "genre-2",
+    "name": "Khaleeji",
+    "image": "/images/f9b1523dbfbf.jpg"
+  },
+  {
+    "id": "genre-3",
+    "name": "Tarab",
+    "image": "/images/329bafcc0819.jpg"
+  },
+  {
+    "id": "genre-4",
+    "name": "Hip Hop",
+    "image": "/images/adf5642949b5.jpg"
+  },
+  {
+    "id": "genre-5",
+    "name": "Jazz",
+    "image": "/images/d8aa790ee3df.jpg"
+  },
+  {
+    "id": "genre-6",
+    "name": "Classical",
+    "image": "/images/7f43b588b054.jpg"
+  },
+  {
+    "id": "genre-7",
+    "name": "Electronic",
+    "image": "/images/affe3029b7b1.jpg"
+  },
+  {
+    "id": "genre-8",
+    "name": "Rock",
+    "image": "/images/52b86a0d65a8.jpg"
+  },
+  {
+    "id": "genre-9",
+    "name": "R&B",
+    "image": "/images/7ccd5f102f7f.jpg"
+  },
+  {
+    "id": "genre-10",
+    "name": "Folk",
+    "image": "/images/237738162ece.jpg"
+  },
+  {
+    "id": "genre-11",
+    "name": "Bollywood",
+    "image": "/images/eb9e7d62f805.jpg"
+  },
+  {
+    "id": "genre-12",
+    "name": "Islamic",
+    "image": "/images/c9421022b535.jpg"
+  },
+  {
+    "id": "genre-13",
+    "name": "Lo-Fi",
+    "image": "/images/78f59b762a54.jpg"
+  },
+  {
+    "id": "genre-14",
+    "name": "Reggae",
+    "image": "/images/39cb9826a354.jpg"
+  },
+  {
+    "id": "genre-15",
+    "name": "Latin",
+    "image": "/images/cbe7429ef4a9.jpg"
+  }
+]
