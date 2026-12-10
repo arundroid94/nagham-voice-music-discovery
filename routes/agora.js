@@ -2,38 +2,57 @@ const express = require("express");
 const { buildRtcToken, startAgent, stopAgent, APP_ID } = require("../lib/agora");
 const realtime = require("../lib/realtime");
 const agentTools = require("../lib/agentTools");
+const security = require("../lib/security");
 
 const router = express.Router();
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
 
+// Browser-facing routes: rate-limited, then gated by the demo access code.
+// (The /llm route below is NOT gated by this — Agora's cloud calls it, so it uses a bearer token instead.)
+const browserGuard = [security.rateLimit({ windowMs: 60 * 1000, max: 60 }), security.requireAccess];
+
+// Verify the access code. The front end calls this first so it can ask for the code before anything else.
+router.get("/auth-check", browserGuard, (req, res) => res.json({ ok: true }));
+
 // ---- RTC token ----
-router.get("/token", (req, res) => {
+router.get("/token", browserGuard, (req, res) => {
   const channel = req.query.channel;
-  const uid = parseInt(req.query.uid, 10) || 0;
-  if (!channel) return res.status(400).json({ error: "channel is required" });
+  const uid = parseInt(req.query.uid, 10);
+  if (!security.CHANNEL_RE.test(channel || "")) return res.status(400).json({ error: "invalid channel" });
+  if (!Number.isInteger(uid) || uid < 1 || uid > 2147483647) return res.status(400).json({ error: "invalid uid" });
   try { res.json({ appId: APP_ID, channel, uid, token: buildRtcToken(channel, uid) }); }
-  catch (e) { res.status(500).json({ error: e.message }); }
+  catch (e) { console.error(e); res.status(500).json({ error: "could not create token" }); }
 });
 
 // ---- Agent lifecycle ----
-router.post("/start-agent", async (req, res) => {
+router.post("/start-agent", browserGuard, async (req, res) => {
   const { channel, uid } = req.body || {};
-  if (!channel || uid === undefined) return res.status(400).json({ error: "channel and uid are required" });
-  try { res.json(await startAgent({ channel, userUid: uid })); }
-  catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
+  if (!security.CHANNEL_RE.test(channel || "")) return res.status(400).json({ error: "invalid channel" });
+  if (!Number.isInteger(uid) || uid < 1 || uid > 2147483647) return res.status(400).json({ error: "invalid uid" });
+  if (!security.canStartAgent()) return res.status(429).json({ error: "Too many active sessions. Try again shortly." });
+  try {
+    const data = await startAgent({ channel, userUid: uid });
+    security.rememberAgent(data.agent_id);
+    res.json(data);
+  } catch (e) { console.error(e); res.status(500).json({ error: "could not start agent" }); }
 });
-router.post("/stop-agent", async (req, res) => {
+router.post("/stop-agent", browserGuard, async (req, res) => {
   const { agentId } = req.body || {};
-  if (!agentId) return res.status(400).json({ error: "agentId is required" });
-  try { res.json(await stopAgent(agentId)); }
-  catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
+  if (!security.AGENT_ID_RE.test(agentId || "")) return res.status(400).json({ error: "invalid agentId" });
+  // Only stop agents this server started, so one visitor can't stop another's session.
+  if (!security.ownsAgent(agentId)) return res.status(404).json({ error: "unknown agent" });
+  try {
+    const data = await stopAgent(agentId);
+    security.forgetAgent(agentId);
+    res.json(data);
+  } catch (e) { console.error(e); res.status(500).json({ error: "could not stop agent" }); }
 });
 
 // ---- SSE stream of UI actions to the browser ----
-router.get("/events", (req, res) => {
+router.get("/events", browserGuard, (req, res) => {
   const channel = req.query.channel;
-  if (!channel) return res.status(400).end();
+  if (!security.CHANNEL_RE.test(channel || "")) return res.status(400).end();
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -42,7 +61,6 @@ router.get("/events", (req, res) => {
   realtime.register(channel, res);
   req.on("close", () => realtime.remove(channel));
 });
-router.get("/debug/clients", (req, res) => res.json({ channels: [...realtime.clients.keys()] }));
 
 // ---- Custom LLM (called by Agora) ----
 async function openaiChat(messages, model) {
@@ -70,8 +88,10 @@ const PLAY_ACKS = [
 ];
 const ACTION_CLAIM = /\b(open(ed|ing)?|play(ing|ed)?|pull(ed|ing)? up|now open|now playing|set up|all set|here'?s)\b/i;
 
-router.post("/llm", async (req, res) => {
-  const channel = req.query.channel || req.headers["x-nagham-channel"] || null;
+// Only Agora's agent may call this: it must present the bearer token we gave it in llm.headers (lib/agora.js).
+router.post("/llm", security.requireLlmAuth, async (req, res) => {
+  const rawChannel = req.query.channel || req.headers["x-nagham-channel"] || "";
+  const channel = security.CHANNEL_RE.test(rawChannel) ? rawChannel : null; // never log or use an unvalidated value
   console.log("[LLM] channel:", channel, " browserConnected:", channel ? realtime.has(channel) : false);
   const body = req.body || {};
   const model = body.model || OPENAI_MODEL;

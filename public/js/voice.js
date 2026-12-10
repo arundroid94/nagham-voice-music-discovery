@@ -58,10 +58,22 @@ const VoiceSession = (function () {
     setState("thinking", "Connecting…");
 
     try {
+      // The backend is protected by an access code; ask for it once (see API.ensureAccess).
+      if (!(await API.ensureAccess())) {
+        active = false;
+        voiceDock.classList.remove("open");
+        setState(null, "Access code required.");
+        setTimeout(() => { micLabel.textContent = "Ask Nagham (نغم)"; }, 2500);
+        return;
+      }
+
       channel = "nagham-" + Math.floor(Math.random() * 100000);
       uid = Math.floor(Math.random() * 100000) + 1000;
 
-      events = new EventSource(`/api/agora/events?channel=${encodeURIComponent(channel)}`);
+      // EventSource can't send headers, so the access code travels as a query parameter.
+      events = new EventSource(
+        `/api/agora/events?channel=${encodeURIComponent(channel)}&key=${encodeURIComponent(API.getAccessKey())}`
+      );
       events.onmessage = (e) => { try { handleAction(JSON.parse(e.data)); } catch (_) {} };
 
       const { appId, token } = await API.getToken(channel, uid);
@@ -117,7 +129,7 @@ const VoiceSession = (function () {
   window.addEventListener("beforeunload", () => {
     if (active && agentId && navigator.sendBeacon) {
       navigator.sendBeacon("/api/agora/stop-agent",
-        new Blob([JSON.stringify({ agentId })], { type: "application/json" }));
+        new Blob([JSON.stringify({ agentId, key: API.getAccessKey() })], { type: "application/json" }));
     }
   });
 

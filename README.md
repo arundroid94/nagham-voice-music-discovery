@@ -116,6 +116,11 @@ ELEVENLABS_VOICE_ID=
 # Local dev: your ngrok URL. Production: your domain.
 PUBLIC_BASE_URL=
 USE_CUSTOM_LLM=true
+
+# Security (required when the server is exposed through a public URL)
+DEMO_ACCESS_CODE=      # openssl rand -hex 12
+LLM_AUTH_TOKEN=        # openssl rand -hex 24
+MAX_AGENTS=5           # optional
 ```
 
 `.env` is gitignored — never commit real keys.
@@ -143,7 +148,7 @@ ngrok http 3000
 npm run dev
 ```
 
-Open http://localhost:3000, click the mic, allow the microphone, and talk to Nagham.
+Open http://localhost:3000, click the mic, enter your `DEMO_ACCESS_CODE` when asked, allow the microphone, and talk to Nagham in English.
 
 > Note: after running `localize-images.js`, the catalog is "baked" with local image paths. Don't re-run `generate-catalog.js` without re-running `localize-images.js` afterward, or covers revert to remote URLs.
 
@@ -156,11 +161,12 @@ Open http://localhost:3000, click the mic, allow the microphone, and talk to Nag
 | GET | `/api/catalog/home` | Homepage sections |
 | GET | `/api/catalog/:type` | Full list of a type (playlists, artists, podcasts, genres, moods, songs) |
 | GET | `/api/catalog/detail/:type/:id` | A playlist/podcast with its tracks, or a genre/mood with its playlists |
+| GET | `/api/agora/auth-check` | Verifies the access code (browser routes below need it) |
 | GET | `/api/agora/token` | RTC token for the browser user |
 | POST | `/api/agora/start-agent` | Start a Conversational AI agent in a channel |
 | POST | `/api/agora/stop-agent` | Stop a running agent |
 | GET | `/api/agora/events` | SSE stream of UI actions to the browser |
-| POST | `/api/agora/llm` | Custom LLM endpoint called by Agora (OpenAI + tools) |
+| POST | `/api/agora/llm` | Custom LLM endpoint called by Agora (OpenAI + tools). Requires the `LLM_AUTH_TOKEN` bearer token, not the access code |
 | GET | `/api/health` | Health check |
 
 ---
@@ -179,9 +185,15 @@ To ship updates: `git pull && pm2 restart <name>` on the server. Don't run `gene
 
 ---
 
+## Security
+
+The server can start paid voice sessions, so it is protected when exposed: an access code for the browser routes, a bearer token (`llm.api_key`) for the custom LLM endpoint, per-IP rate limiting, a cap on concurrent agents, and strict input validation. It refuses to start if a required secret is missing. Details are in [RECIPE.md](./RECIPE.md#secure-the-server).
+
+---
+
 ## Notes & limitations
 
-- **ASR language:** ARES is configured for English (`en-US`). Nagham can *reply* in Arabic when asked, but understanding spoken Arabic input would require switching the ASR to an auto-detect provider (e.g. OpenAI Whisper).
+- **Speech input is English only.** ARES is configured for English (`en-US`). Nagham can *reply* in Arabic when asked, but understanding spoken Arabic input would require switching the ASR to an auto-detect provider (e.g. OpenAI Whisper).
 - **Playback:** 5 demo songs; playlists/podcasts reuse them.
 - **Reliability:** the LLM drives tools; a deterministic parser on the transcript recovers actions if the model skips a tool call, so the UI stays in sync.
 - **Scope:** this is a Phase-1 demo focused on discovery → playback via conversation.

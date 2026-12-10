@@ -6,6 +6,8 @@ Nagham (نغم) is Arabic for *a sweet tone, melody, or musical note*. The demo 
 
 **Difficulty:** Intermediate · **Platform:** Web · **Stack:** Node.js, Express, plain HTML/CSS/JS
 
+> **Language support:** speech **input is English only** in this recipe, because the speech recognizer (Agora ARES) is configured for `en-US`. Nagham's **replies** can be in English or Arabic: when the user asks in English ("reply to me in Arabic"), the language model answers in Arabic and ElevenLabs speaks it. The catalog and the on-screen branding are Arabic-first. Understanding spoken Arabic needs the ASR set to an Arabic locale, see [Customize it](#customize-it).
+
 ## What you will learn
 
 - Start and stop an Agora Conversational AI agent from a backend over the REST API.
@@ -41,13 +43,14 @@ Two channels carry two different things: the **voice** goes through Agora, and t
 - A public HTTPS URL that points at your local server so Agora's cloud can call your LLM endpoint. For local development use [ngrok](https://ngrok.com): `ngrok http 3000`
 - Five `.mp3` files for playback, with a license that lets you use them (see `public/audio/README.md`)
 - Desktop Chrome with a microphone. Browsers only allow microphone access on `https` or `localhost`.
+- `openssl` (or any tool that makes random strings) to create two secrets for [securing the server](#secure-the-server)
 
 ## Quickstart
 
 1. Clone the repository and install dependencies.
 
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/arundroid94/nagham-voice-music-discovery.git
    cd nagham-voice-music-discovery
    npm install
    ```
@@ -66,6 +69,16 @@ Two channels carry two different things: the **voice** goes through Agora, and t
    | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Text-to-speech voice |
    | `PUBLIC_BASE_URL` | The public `https` URL Agora uses to reach `/api/agora/llm` |
    | `USE_CUSTOM_LLM` | `true` to route the agent's LLM calls to your endpoint |
+   | `DEMO_ACCESS_CODE` | Access code the browser must send to get tokens and start agents (at least 8 characters). Required when the server is exposed |
+   | `LLM_AUTH_TOKEN` | Secret that Agora presents to `/api/agora/llm` (at least 24 characters). Required when `USE_CUSTOM_LLM=true` |
+   | `MAX_AGENTS` | Optional cap on simultaneous voice sessions (default `5`) |
+
+   Generate the two secrets with:
+
+   ```bash
+   openssl rand -hex 12   # use as DEMO_ACCESS_CODE
+   openssl rand -hex 24   # use as LLM_AUTH_TOKEN
+   ```
 
    Never commit `.env`. It is already in `.gitignore`.
 
@@ -81,7 +94,7 @@ Two channels carry two different things: the **voice** goes through Agora, and t
    npm run dev
    ```
 
-5. Open http://localhost:3000, tap the mic, allow microphone access, and talk.
+5. Open http://localhost:3000, tap the mic, enter your `DEMO_ACCESS_CODE` when prompted, allow microphone access, and talk. Speak in English.
 
 ## Try it
 
@@ -93,13 +106,34 @@ Two channels carry two different things: the **voice** goes through Agora, and t
 | "Open the first playlist" | The playlist detail opens with its tracks |
 | "Play the third song" | The mini player starts the track |
 
+## Secure the server
+
+The demo is reachable from the internet (through ngrok or your domain), and it can start paid voice sessions on your Agora, OpenAI and ElevenLabs accounts. Without protection, anyone who finds the URL could mint tokens and run up your usage. The recipe includes three layers, all in `lib/security.js`:
+
+| Layer | What it protects | How it works |
+| --- | --- | --- |
+| **Access code** | `GET /api/agora/token`, `POST /api/agora/start-agent`, `POST /api/agora/stop-agent`, `GET /api/agora/events` | The browser sends `DEMO_ACCESS_CODE` (header `x-demo-key`, or `?key=` for the SSE stream and the unload beacon, which can't set headers). The server compares it in constant time and returns `401` otherwise. The front end asks for the code once per tab. |
+| **Bearer token** | `POST /api/agora/llm` (called by Agora's cloud) | The token in `LLM_AUTH_TOKEN` is passed to Agora as `llm.api_key`. For a custom LLM service, the Agora docs say to put authentication information in `api_key`. Agora sends it with each request and the endpoint rejects anything without it. A copy is also sent in an `X-Nagham-Token` header as a fallback. |
+| **Limits and validation** | All of the above | A per-IP rate limit (60 requests a minute), a cap on simultaneous agents (`MAX_AGENTS`), strict checks on channel names, user ids and agent ids, and `stop-agent` only accepts agents this server started. |
+
+The server also **fails closed**. It refuses to start if `PUBLIC_BASE_URL` is set (or `NODE_ENV=production`) without a `DEMO_ACCESS_CODE`, or if `USE_CUSTOM_LLM=true` without an `LLM_AUTH_TOKEN`. With no access code and no public URL, it listens on `127.0.0.1` only.
+
+Notes for production:
+
+- Serve the app over HTTPS, so the access code and token aren't sent in clear text.
+- The access code is a shared secret, which is right for a demo. For a real product, replace it with per-user sign-in and issue short-lived session tokens.
+- Keys in a query string can end up in proxy logs. If that matters, put the access check behind a session cookie instead.
+- The rate limiter is in memory and per process. Use a shared store if you run several instances.
+- `.env` holds your real keys. Never commit it, and rotate any key that was ever exposed.
+
 ## Project structure
 
 ```
 server.js                 Express app: serves the front end and API routes
-routes/agora.js           /token, /start-agent, /stop-agent, /events (SSE), /llm (custom LLM endpoint)
+routes/agora.js           /auth-check, /token, /start-agent, /stop-agent, /events (SSE), /llm (custom LLM endpoint)
 routes/catalog.js         Catalog endpoints used by the home page and detail views
 lib/agora.js              RTC token generation, agent start/stop, agent configuration, system prompt
+lib/security.js           Access code, LLM bearer token, rate limit, input validation, startup checks
 lib/agentTools.js         The LLM tools and the deterministic fallback
 lib/realtime.js           SSE hub that pushes UI actions to the browser by channel
 lib/intent.js, fuzzy.js   Intent parsing and spelling-tolerant name matching
@@ -113,11 +147,11 @@ data/                     Static JSON catalog (songs, playlists, artists, podcas
 
 **1. Start the agent.** `lib/agora.js` builds the agent configuration and starts it with `POST https://api.agora.io/api/conversational-ai-agent/v2/projects/{appId}/join`. Authentication is HTTP Basic with `base64(CustomerID:CustomerSecret)`. The agent's own RTC identity uses a wildcard token. The configuration sets ARES as the ASR, your endpoint as the LLM, and ElevenLabs as the TTS.
 
-**2. Custom LLM endpoint.** With `llm.vendor` set to `custom`, Agora calls `PUBLIC_BASE_URL/api/agora/llm?channel=<channel>`. The route in `routes/agora.js` forwards the conversation to OpenAI with the tool definitions, runs any tool call, and returns an OpenAI-compatible **streamed** (SSE) response.
+**2. Custom LLM endpoint.** With `llm.vendor` set to `custom`, Agora calls `PUBLIC_BASE_URL/api/agora/llm?channel=<channel>`. The route in `routes/agora.js` first checks the bearer token (see [Secure the server](#secure-the-server)), then forwards the conversation to OpenAI with the tool definitions, runs any tool call, and returns an OpenAI-compatible **streamed** (SSE) response.
 
 **3. Tools, not DOM access.** `lib/agentTools.js` defines the tools. Each tool searches the catalog, pushes a structured action such as `show_results`, `open_detail` or `play_track` to the browser, and returns a short result the model can speak about.
 
-**4. Push UI actions over SSE.** The browser opens `/api/agora/events?channel=<channel>`. `lib/realtime.js` keeps one stream per channel and pushes each action to it.
+**4. Push UI actions over SSE.** The browser opens `/api/agora/events?channel=<channel>&key=<access code>`. `lib/realtime.js` keeps one stream per channel and pushes each action to it.
 
 **5. Reliability fallback.** If the model replies without calling a tool when it should have, the backend parses the user's transcript deterministically (play and open verbs, genre and mood terms) and runs the same tool. The UI therefore stays in step with what the agent said.
 
@@ -129,7 +163,7 @@ data/                     Static JSON catalog (songs, playlists, artists, podcas
 - **Your own voice.** Change `ELEVENLABS_VOICE_ID` and the voice settings in `lib/agora.js`.
 - **Persona and rules.** Edit `SYSTEM_PROMPT` in `lib/agora.js`.
 - **A different model.** Set `OPENAI_MODEL`, or change the request in `routes/agora.js` to point at any OpenAI-compatible endpoint.
-- **Spoken language input.** ARES is configured with a single language (`en-US`). To change it, set the ASR `language` in `lib/agora.js` to the BCP-47 locale you want. See the Agora Conversational AI ASR documentation for supported languages and vendors.
+- **Spoken language input.** ARES is configured with one language, `en-US`, in `lib/agora.js`. It recognizes a single language per session and does not auto-detect. To accept Arabic speech, change the ASR `language` to an Arabic BCP-47 locale (for example `ar-AE`), and then English speech will no longer be recognized. See the Agora Conversational AI ASR documentation for the supported languages and vendors.
 
 ## Troubleshooting
 
@@ -137,14 +171,19 @@ data/                     Static JSON catalog (songs, playlists, artists, podcas
 - **The microphone does not start.** Use `http://localhost:3000` or an `https` URL, and allow the permission prompt.
 - **A 401 or 403 from the agent API.** Re-check `AGORA_CUSTOMER_ID` and `AGORA_CUSTOMER_SECRET`, and confirm Conversational AI is enabled for the project.
 - **Cards update but there is no voice, or the reverse.** The two channels are independent. Check the TTS key and voice ID for voice, and the SSE connection in the browser network tab for the UI.
+- **The page keeps asking for the access code.** The code doesn't match `DEMO_ACCESS_CODE` in your `.env`. Restart the server after you change `.env`.
+- **The server exits at startup with a `[security]` message.** A required secret is missing. Set `DEMO_ACCESS_CODE` and `LLM_AUTH_TOKEN` as described in [Secure the server](#secure-the-server).
+- **The agent starts but never answers, and the server log shows `401` on `/api/agora/llm`.** `LLM_AUTH_TOKEN` changed after the agent started, or isn't set the same way on both sides. Restart the server and start a new session.
+- **`429 Too many requests`.** You hit the rate limit or `MAX_AGENTS`. Wait a minute, or raise `MAX_AGENTS`.
 - **Song volume is low right after playback starts.** Keep the end-session-then-play behavior in `public/js/voice.js`.
 
 ## Known limitations
 
-- Speech input is English only in this configuration. Nagham can reply in Arabic when asked, and the catalog is Arabic-first, but understanding spoken Arabic needs an ASR configured for Arabic.
+- **Speech input is English only.** The ASR (Agora ARES) is set to `en-US`. Nagham can reply in Arabic when asked, and the catalog is Arabic-first, but spoken Arabic isn't understood unless you change the ASR language.
 - Playback uses five audio files that you add yourself. Playlists and podcasts reuse them. The catalog is generated mock data.
 - This version covers discovery through to playback. Wake word, always-on listening, and voice controls for pause, skip and volume are not included.
 - It needs your own Agora, OpenAI and ElevenLabs credentials.
+- The access code is a shared secret meant for demos, not per-user authentication.
 
 ## Resources
 

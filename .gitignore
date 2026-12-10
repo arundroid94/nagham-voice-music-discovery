@@ -1,2 +1,6 @@
 node_modules/
 .env
+
+# Your own demo audio: keep it local, never commit music you don't have rights to share.
+public/audio/*.mp3
+.DS_Store
