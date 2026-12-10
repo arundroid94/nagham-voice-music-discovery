@@ -121,6 +121,7 @@ USE_CUSTOM_LLM=true
 DEMO_ACCESS_CODE=      # openssl rand -hex 12
 LLM_AUTH_TOKEN=        # openssl rand -hex 24
 MAX_AGENTS=5           # optional
+ASR_LANGUAGE=en-IN,ar-AE   # speech recognition languages (optional)
 ```
 
 `.env` is gitignored — never commit real keys.
@@ -148,7 +149,7 @@ ngrok http 3000
 npm run dev
 ```
 
-Open http://localhost:3000, click the mic, enter your `DEMO_ACCESS_CODE` when asked, allow the microphone, and talk to Nagham in English.
+Open http://localhost:3000, click the mic, enter your `DEMO_ACCESS_CODE` when asked, allow the microphone, and talk to Nagham in English or Arabic.
 
 > Note: after running `localize-images.js`, the catalog is "baked" with local image paths. Don't re-run `generate-catalog.js` without re-running `localize-images.js` afterward, or covers revert to remote URLs.
 
@@ -193,7 +194,7 @@ The server can start paid voice sessions, so it is protected when exposed: an ac
 
 ## Notes & limitations
 
-- **Speech input is English only.** ARES is configured for English (`en-US`). Nagham can *reply* in Arabic when asked, but understanding spoken Arabic input would require switching the ASR to an auto-detect provider (e.g. OpenAI Whisper).
+- **Speech input:** English and Arabic are recognized (`ASR_LANGUAGE=en-IN,ar-AE`, Agora ARES). The catalog names and keyword fallback are English, so Arabic requests rely on the language model mapping them to the tools. See [RECIPE.md](./RECIPE.md#speech-recognition-languages).
 - **Playback:** 5 demo songs; playlists/podcasts reuse them.
 - **Reliability:** the LLM drives tools; a deterministic parser on the transcript recovers actions if the model skips a tool call, so the UI stays in sync.
 - **Scope:** this is a Phase-1 demo focused on discovery → playback via conversation.

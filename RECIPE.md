@@ -6,7 +6,7 @@ Nagham (نغم) is Arabic for *a sweet tone, melody, or musical note*. The demo 
 
 **Difficulty:** Intermediate · **Platform:** Web · **Stack:** Node.js, Express, plain HTML/CSS/JS
 
-> **Language support:** speech **input is English only** in this recipe, because the speech recognizer (Agora ARES) is configured for `en-US`. Nagham's **replies** can be in English or Arabic: when the user asks in English ("reply to me in Arabic"), the language model answers in Arabic and ElevenLabs speaks it. The catalog and the on-screen branding are Arabic-first. Understanding spoken Arabic needs the ASR set to an Arabic locale, see [Customize it](#customize-it).
+> **Language support:** speech input is recognized in **English and Arabic**. The speech recognizer (Agora ARES) is configured with `en-IN,ar-AE`, and the language model answers in the language the user speaks, with ElevenLabs speaking the reply. Details and the verification note are in [Speech recognition languages](#speech-recognition-languages).
 
 ## What you will learn
 
@@ -72,6 +72,7 @@ Two channels carry two different things: the **voice** goes through Agora, and t
    | `DEMO_ACCESS_CODE` | Access code the browser must send to get tokens and start agents (at least 8 characters). Required when the server is exposed |
    | `LLM_AUTH_TOKEN` | Secret that Agora presents to `/api/agora/llm` (at least 24 characters). Required when `USE_CUSTOM_LLM=true` |
    | `MAX_AGENTS` | Optional cap on simultaneous voice sessions (default `5`) |
+   | `ASR_LANGUAGE` | Optional. Speech recognition languages as comma-separated BCP-47 tags, no spaces (default `en-IN,ar-AE`) |
 
    Generate the two secrets with:
 
@@ -94,7 +95,7 @@ Two channels carry two different things: the **voice** goes through Agora, and t
    npm run dev
    ```
 
-5. Open http://localhost:3000, tap the mic, enter your `DEMO_ACCESS_CODE` when prompted, allow microphone access, and talk. Speak in English.
+5. Open http://localhost:3000, tap the mic, enter your `DEMO_ACCESS_CODE` when prompted, allow microphone access, and talk in English or Arabic.
 
 ## Try it
 
@@ -105,6 +106,25 @@ Two channels carry two different things: the **voice** goes through Agora, and t
 | "Reply to me in Arabic, and show me sports podcasts" | Nagham answers in Arabic and podcast cards render |
 | "Open the first playlist" | The playlist detail opens with its tracks |
 | "Play the third song" | The mini player starts the track |
+
+## Speech recognition languages
+
+Nagham understands spoken **English and Arabic**. The speech recognizer is Agora ARES, and the languages are set in the agent configuration in `lib/agora.js`:
+
+```json
+"asr": { "language": "en-IN,ar-AE" }
+```
+
+`language` takes one or more BCP-47 tags in a single comma-separated string, with no spaces, as described in the [ARES documentation](https://docs.agora.io/en/ai/models/asr/ares). Here `en-IN` is English (India) and `ar-AE` is Arabic (United Arab Emirates). The value comes from the `ASR_LANGUAGE` environment variable, so you can change it without editing code, for example to `en-US,ar-AE`. See Agora's [supported languages](https://docs.agora.io/en/realtime-media/speech-to-text/reference/supported-languages#real-time-transcription) for the full list.
+
+**How this was verified.** With `ASR_LANGUAGE=en-IN,ar-AE`, the agent started and was spoken to in English and in Arabic in the same running app, and both were recognized. This was a manual check in desktop Chrome, not an automated test.
+
+Things to know:
+
+- **Only the languages in the list are recognized.** To add another language, add its tag to `ASR_LANGUAGE`.
+- **End of speech uses silence detection.** Agora's semantic end-of-speech detection works only for a single supported language, so with more than one language the agent uses voice-activity (silence) detection. This recipe already configures `vad`, with a 900 ms pause.
+- **Arabic requests rely on the language model.** The catalog names, and the keyword fallback in `lib/agentTools.js` that recovers an action when the model skips a tool, are English. Arabic speech is understood by the model, which calls the same tools, but the fallback does not parse Arabic. If you build on this, add Arabic names and keywords to your catalog and fallback.
+- **Reply voice.** ElevenLabs speaks the reply. Choose a voice and model (`eleven_flash_v2_5` here) that handle Arabic well.
 
 ## Secure the server
 
@@ -163,7 +183,7 @@ data/                     Static JSON catalog (songs, playlists, artists, podcas
 - **Your own voice.** Change `ELEVENLABS_VOICE_ID` and the voice settings in `lib/agora.js`.
 - **Persona and rules.** Edit `SYSTEM_PROMPT` in `lib/agora.js`.
 - **A different model.** Set `OPENAI_MODEL`, or change the request in `routes/agora.js` to point at any OpenAI-compatible endpoint.
-- **Spoken language input.** ARES is configured with one language, `en-US`, in `lib/agora.js`. It recognizes a single language per session and does not auto-detect. To accept Arabic speech, change the ASR `language` to an Arabic BCP-47 locale (for example `ar-AE`), and then English speech will no longer be recognized. See the Agora Conversational AI ASR documentation for the supported languages and vendors.
+- **Spoken language input.** Set `ASR_LANGUAGE` in `.env` to the BCP-47 tags you want, comma-separated with no spaces (default `en-IN,ar-AE`). See [Speech recognition languages](#speech-recognition-languages).
 
 ## Troubleshooting
 
@@ -179,7 +199,7 @@ data/                     Static JSON catalog (songs, playlists, artists, podcas
 
 ## Known limitations
 
-- **Speech input is English only.** The ASR (Agora ARES) is set to `en-US`. Nagham can reply in Arabic when asked, and the catalog is Arabic-first, but spoken Arabic isn't understood unless you change the ASR language.
+- **Speech recognition covers the languages in `ASR_LANGUAGE`** (English and Arabic by default). The catalog names and the keyword fallback are English, so Arabic requests depend on the language model mapping them to the tools.
 - Playback uses five audio files that you add yourself. Playlists and podcasts reuse them. The catalog is generated mock data.
 - This version covers discovery through to playback. Wake word, always-on listening, and voice controls for pause, skip and volume are not included.
 - It needs your own Agora, OpenAI and ElevenLabs credentials.
